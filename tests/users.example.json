@@ -1,0 +1,9 @@
+{
+  "api_url": "http://localhost:8080",
+  "supabase_url": "https://TU_PROYECTO.supabase.co",
+  "publishable_key": "TU_CLAVE_PUBLICABLE_O_ANON",
+  "users": [
+    {"email": "usuario1@ejemplo.com", "password": "REEMPLAZAR"},
+    {"email": "usuario2@ejemplo.com", "password": "REEMPLAZAR"}
+  ]
+}

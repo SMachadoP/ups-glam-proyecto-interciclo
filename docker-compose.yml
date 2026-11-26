@@ -1,0 +1,44 @@
+name: upsglam
+services:
+  gpu:
+    build: ./gpu
+    image: upsglam-gpu:1.0.0
+    environment:
+      GPU_INTERNAL_KEY: ${GPU_INTERNAL_KEY:?Configure GPU_INTERNAL_KEY en .env}
+      GPU_CAPACITY: ${GPU_CAPACITY:-2}
+      MAX_IMAGE_BYTES: ${MAX_IMAGE_BYTES:-20971520}
+      MAX_PIXELS: ${MAX_PIXELS:-16000000}
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    healthcheck:
+      test: [CMD, python3, -c, "import urllib.request; urllib.request.urlopen('http://localhost:5000/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 120s
+    restart: unless-stopped
+    networks: [internal]
+  backend:
+    build: ./backend
+    image: upsglam-backend:1.0.0
+    environment:
+      SUPABASE_URL: ${SUPABASE_URL:?Configure SUPABASE_URL}
+      SUPABASE_PUBLISHABLE_KEY: ${SUPABASE_PUBLISHABLE_KEY:?Configure SUPABASE_PUBLISHABLE_KEY}
+      SUPABASE_SECRET_KEY: ${SUPABASE_SECRET_KEY:?Configure SUPABASE_SECRET_KEY}
+      SUPABASE_BUCKET: upsglam
+      GPU_URL: http://gpu:5000
+      GPU_INTERNAL_KEY: ${GPU_INTERNAL_KEY}
+      MAX_IMAGE_BYTES: ${MAX_IMAGE_BYTES:-20971520}
+    ports: ["${API_PORT:-8080}:8080"]
+    depends_on:
+      gpu:
+        condition: service_healthy
+    restart: unless-stopped
+    networks: [internal]
+networks:
+  internal:

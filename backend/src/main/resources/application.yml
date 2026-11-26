@@ -1,0 +1,18 @@
+server:
+  port: 8080
+spring:
+  codec:
+    max-in-memory-size: 64MB
+  webflux:
+    multipart:
+      max-in-memory-size: 256KB
+      max-disk-usage-per-part: 21MB
+      max-parts: 8
+app:
+  supabase-url: ${SUPABASE_URL}
+  public-key: ${SUPABASE_PUBLISHABLE_KEY}
+  secret-key: ${SUPABASE_SECRET_KEY}
+  storage-bucket: ${SUPABASE_BUCKET:upsglam}
+  gpu-url: ${GPU_URL:http://gpu:5000}
+  gpu-key: ${GPU_INTERNAL_KEY}
+  max-image-bytes: ${MAX_IMAGE_BYTES:20971520}

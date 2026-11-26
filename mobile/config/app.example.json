@@ -1,0 +1,5 @@
+{
+  "SUPABASE_URL": "https://TU_PROYECTO.supabase.co",
+  "SUPABASE_PUBLISHABLE_KEY": "TU_CLAVE_PUBLICABLE_O_ANON",
+  "API_URL": "http://192.168.1.100:8080"
+}

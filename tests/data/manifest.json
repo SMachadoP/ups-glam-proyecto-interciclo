@@ -1,0 +1,17 @@
+{
+  "rgb_19.png": {
+    "width": 19,
+    "height": 19,
+    "sha256": "00349b407e053cf3807203d4020f05476b101ce4921882831529681999fa812c"
+  },
+  "rgb_256.png": {
+    "width": 256,
+    "height": 256,
+    "sha256": "ec6332d49875fc6af225ece5c50d28242a1e5a0d2ec626ae312a1b52111fd15e"
+  },
+  "rgb_1024.png": {
+    "width": 1024,
+    "height": 1024,
+    "sha256": "dec0abd3b24cf2419a0344ce034c6178c4733829f295e887d61ae179e7a37622"
+  }
+}
