@@ -1,0 +1,6 @@
+phase,median_ms,p95_ms,window_seconds,successful_images_per_second,error_fraction,started_images,completed_images,failed_images,rejected_images,incomplete_images
+load_1,5023.0,5158.2,46.0,0.1956521739130435,0.0,9,9,0,0,0
+load_2,4706.0,5134.299999999999,49.0,0.3877551020408163,0.0,19,19,0,0,0
+load_4,4689.0,5133.700000000001,50.0,0.78,0.025,40,39,1,0,0
+stress,4692.5,5864.949999999996,104.0,2.1923076923076925,0.1297709923664122,262,228,0,34,0
+recovery,4982.0,6148.0,48.0,0.1875,0.0,9,9,0,0,0

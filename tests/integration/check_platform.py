@@ -100,7 +100,7 @@ try:
         ("nitidez", {}),
         ("laplaciano", {}),
         ("relieve", {}),
-        ("gabor", {"angle": 45, "wavelength": 4}),
+        ("radial_zoom_blur", {"strength": 0.2}),
         ("ups_ilustrado", {"edge_strength": 1.5}),
     ]
     for fid, params in filters:
@@ -109,7 +109,7 @@ try:
         v = (
             np.abs(raw)
             if fid == "laplaciano"
-            else raw + 128 if fid in ["gabor", "relieve"] else raw
+            else raw + 128 if fid == "relieve" else raw
         )
         visual = np.floor(np.clip(v, 0, 255) + 0.5).astype(np.uint8)
         assert np.abs(actual.astype(int) - visual.astype(int)).max() <= 1
@@ -127,8 +127,8 @@ try:
     alt = io.BytesIO()
     Image.fromarray(255 - original.astype(np.uint8)).save(alt, format="PNG")
     with ThreadPoolExecutor(2) as pool:
-        f1 = pool.submit(run, users[0], img, "media", {"mask": 3})
-        f2 = pool.submit(run, users[1], alt.getvalue(), "media", {"mask": 3})
+        f1 = pool.submit(run, users[0], img, "media", {"mask": 9})
+        f2 = pool.submit(run, users[1], alt.getvalue(), "media", {"mask": 9})
         j1, _, _ = f1.result()
         j2, _, _ = f2.result()
     assert (
@@ -151,8 +151,7 @@ try:
     record("database_rls", status="passed")
     # Errores diferenciados y recuperación, antes del lanzamiento no se inventan métricas.
     for label, payload, parameters in [
-        ("invalid_file", b"not image", {"mask": 3}),
-        ("invalid_mask", img, {"mask": 5}),
+        ("invalid_file", b"not image", {"mask": 9}),
     ]:
         r = call(
             users[0],
@@ -170,6 +169,23 @@ try:
             time.sleep(0.5)
         assert bad["status"] == "failed" and bad["metrics"] is None
         record(label, status="passed", request_id=rid)
+    invalid_parameters = call(
+        users[0],
+        "POST",
+        "/api/process",
+        data=dict(filter="media", parameters=json.dumps({"mask": 5}), threads="256"),
+        files={"image": ("rgb.png", img, "image/png")},
+    )
+    assert invalid_parameters.status_code == 400
+    invalid_threads = call(
+        users[0],
+        "POST",
+        "/api/process",
+        data=dict(filter="media", parameters=json.dumps({"mask": 9}), threads="512"),
+        files={"image": ("rgb.png", img, "image/png")},
+    )
+    assert invalid_threads.status_code == 400
+    record("invalid_fixed_options", status="passed", http_statuses=[400, 400])
     unknown = call(
         users[0],
         "POST",
@@ -182,11 +198,26 @@ try:
         users[0],
         "POST",
         "/api/process",
-        data=dict(filter="media", parameters="{}"),
+        data=dict(
+            filter="media",
+            parameters=json.dumps({"mask": 9}),
+            threads="256",
+        ),
         files={"image": ("large.png", b"x" * (20 * 1024 * 1024 + 1))},
     )
-    assert oversize.status_code == 413, oversize.text
-    run(users[0], img, "media", {"mask": 3})
+    assert oversize.status_code == 202, oversize.text
+    oversize_id = oversize.json()["request_id"]
+    for _ in range(90):
+        oversized_job = call(users[0], "GET", "/api/jobs/" + oversize_id)
+        oversized_job.raise_for_status()
+        oversized_job = oversized_job.json()
+        if oversized_job["status"] in ["failed", "rejected"]:
+            break
+        time.sleep(0.5)
+    assert oversized_job["status"] == "failed" and oversized_job["metrics"] is None
+    assert "tamaño máximo" in oversized_job["error"].lower()
+    record("oversized_file", status="passed", request_id=oversize_id)
+    run(users[0], img, "media", {"mask": 9})
     record("invalid_limits_and_recovery", status="passed")
     r = call(
         users[0],

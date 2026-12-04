@@ -1,0 +1,38 @@
+﻿{
+    "captured_at":  "2026-12-03T22:30:18.7773442Z",
+    "os":  "Microsoft Windows 11 Pro",
+    "os_version":  "10.0.26200",
+    "cpu":  "12th Gen Intel(R) Core(TM) i9-12900K",
+    "physical_cores":  16,
+    "logical_processors":  24,
+    "ram_bytes":  34033348608,
+    "python":  "Python 3.12.10",
+    "java":  "openjdk version \"21.0.13.1\" 2026-11-17 LTS",
+    "flutter":  "Flutter 3.29.3 • channel stable • https://github.com/flutter/flutter.git",
+    "docker":  "28.5.1 / 28.5.1",
+    "compose":  "Docker Compose version v2.40.2-desktop.1",
+    "gpu":  "NVIDIA GeForce RTX 3070, 581.95, 8192 MiB",
+    "api_health":  {
+                       "service":  "upsglam-webflux",
+                       "status":  "running"
+                   },
+    "gpu_health":  {
+                       "backend":  "pycuda_real",
+                       "compile_load_ms":  786.6171519999625,
+                       "context_init_ms":  121.8175619997055,
+                       "cuda_headers":  [
+                                            12,
+                                            6,
+                                            0
+                                        ],
+                       "driver_api":  13000,
+                       "error":  null,
+                       "gpu":  "NVIDIA GeForce RTX 3070",
+                       "memory":  "NumPy paginable; copias síncronas",
+                       "pycuda":  "2024.1",
+                       "status":  "ready",
+                       "vram_bytes":  8589410304
+                   },
+    "commit":  "837b27d9c6acf03a747b98006abeb3ca4435763a",
+    "environment_capture":  "PowerShell; tools/environment.py omitted because psutil is not installed"
+}

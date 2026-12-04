@@ -1,0 +1,2 @@
+﻿backend-1  | 2026-12-03T22:27:54.043Z  INFO 1 --- [           main] ec.edu.ups.upsglam.Application           : Started Application in 1.368 seconds (process running for 1.726)
+backend-1  | 2026-12-03T22:27:55.762Z  INFO 1 --- [or-http-epoll-3] ec.edu.ups.upsglam.Jobs                  : Historial disponible; tareas interrumpidas marcadas: 0

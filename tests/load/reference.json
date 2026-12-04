@@ -1,0 +1,10 @@
+{
+  "sha256": "503b686a5dd336d4a082feafd9eb7f1c204427187fc099b6f371be12df2cb611",
+  "filter": "media",
+  "parameters": {
+    "mask": 9
+  },
+  "width": 1024,
+  "height": 1024,
+  "request_id": "1b1a89d5-bc23-445d-9818-a09c09c0de14"
+}

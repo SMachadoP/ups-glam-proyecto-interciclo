@@ -62,7 +62,7 @@ def png(array, fid=""):
     v = (
         np.abs(array)
         if fid == "laplaciano"
-        else (array + 128 if fid in ("gabor", "relieve") else array)
+        else (array + 128 if fid == "relieve" else array)
     )
     v = np.floor(np.clip(v, 0, 255) + 0.5).astype(np.uint8)
     out = BytesIO()

@@ -1,7 +1,6 @@
 """Referencia escalar SOLO para matrices pequeñas de pruebas; no se importa en producción."""
 
 import numpy as np
-from app.filters.gabor import coefficients
 
 
 def convolution(image, k):
@@ -23,7 +22,53 @@ def convolution(image, k):
     return out
 
 
+def radial_zoom_blur(image, strength, samples=9):
+    height, width, _ = image.shape
+    center_x = np.float32((width - 1) * 0.5)
+    center_y = np.float32((height - 1) * 0.5)
+    strength = np.float32(strength)
+    output = np.empty_like(image)
+    for y in range(height):
+        for x in range(width):
+            accumulated = np.zeros(3, dtype=np.float32)
+            for sample in range(samples):
+                t = np.float32(
+                    strength * np.float32(sample / (samples - 1))
+                )
+                sample_x = np.float32(
+                    np.float32(x)
+                    + np.float32(center_x - np.float32(x)) * t
+                )
+                sample_y = np.float32(
+                    np.float32(y)
+                    + np.float32(center_y - np.float32(y)) * t
+                )
+                sample_x = np.clip(sample_x, 0, width - 1)
+                sample_y = np.clip(sample_y, 0, height - 1)
+                x0, y0 = int(sample_x), int(sample_y)
+                x1, y1 = min(x0 + 1, width - 1), min(y0 + 1, height - 1)
+                fx = np.float32(sample_x - np.float32(x0))
+                fy = np.float32(sample_y - np.float32(y0))
+                top = image[y0, x0] + (image[y0, x1] - image[y0, x0]) * fx
+                bottom = image[y1, x0] + (image[y1, x1] - image[y1, x0]) * fx
+                accumulated += top + (bottom - top) * fy
+            output[y, x] = accumulated / np.float32(samples)
+    return output
+
+
 def expected(image, fid, params):
+    if fid == "goku_overlay":
+        from app.filters.goku_overlay import prepare_overlay
+
+        overlay, left, top = prepare_overlay(image.shape)
+        height, width = overlay.shape[:2]
+        result = image.copy()
+        alpha = overlay[:, :, 3:4] / np.float32(255)
+        result[top : top + height, left : left + width] = (
+            overlay[:, :, :3] * alpha
+            + result[top : top + height, left : left + width] * (1 - alpha)
+        )
+        return result
     if fid == "media":
         n = int(params.get("mask", 9))
         return convolution(
@@ -41,16 +86,8 @@ def expected(image, fid, params):
         return convolution(
             image, np.array([[-2, -1, 0], [-1, 1, 1], [0, 1, 2]], np.float32)
         )
-    if fid == "gabor":
-        return convolution(
-            image,
-            coefficients(
-                dict(
-                    angle=params.get("angle", 45),
-                    wavelength=params.get("wavelength", 4),
-                )
-            ),
-        )
+    if fid == "radial_zoom_blur":
+        return radial_zoom_blur(image, params.get("strength", 0.2))
     smooth = convolution(
         image, np.array([[1, 2, 1], [2, 4, 2], [1, 2, 1]], np.float32) / 16
     )

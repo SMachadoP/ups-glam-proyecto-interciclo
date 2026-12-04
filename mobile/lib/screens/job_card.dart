@@ -3,19 +3,6 @@ part of '../main.dart';
 class JobCard extends StatelessWidget {
   const JobCard({super.key, required this.job});
   final Map<String, dynamic> job;
-  Future<void> publish(BuildContext c) async {
-    final caption = await ask(c, 'Publicar resultado', '', multiline: true);
-    if (caption == null || caption.isEmpty) return;
-    try {
-      await api.call('POST', '/api/posts', {
-        'job_id': job['request_id'],
-        'caption': caption,
-      });
-      if (c.mounted) message(c, 'Publicado en el feed.');
-    } catch (e) {
-      if (c.mounted) message(c, e);
-    }
-  }
 
   @override
   Widget build(BuildContext c) {
@@ -40,9 +27,14 @@ class JobCard extends StatelessWidget {
               networkImage(job['original_url']),
               const Text('Resultado RGB'),
               networkImage(job['result_url']),
+              Text('Estado: ${job['status']}'),
+              Text('Filtro: ${job['filter_id']}'),
+              Text('Imagen: ${metrics?['width']}×${metrics?['height']} px'),
               Text(
-                'GPU: ${metrics?['kernel_ms']} ms · ${metrics?['width']}×${metrics?['height']} · hilos lanzados: ${metrics?['total_threads']}',
+                'Bloque GPU: ${metrics?['block']} · Grid GPU: ${metrics?['grid']}',
               ),
+              Text('Hilos lanzados: ${metrics?['total_threads']}'),
+              Text('Tiempo de kernel GPU: ${metrics?['kernel_ms']} ms'),
               if (details != null)
                 ExpansionTile(
                   title: const Text('Métricas y lanzamientos'),
@@ -56,16 +48,9 @@ class JobCard extends StatelessWidget {
                 spacing: 8,
                 children: [
                   TextButton.icon(
-                    onPressed:
-                        () =>
-                            saveImage(c, job['result_url'], job['request_id']),
+                    onPressed: () => saveImage(c, job['request_id'].toString()),
                     icon: const Icon(Icons.download),
                     label: const Text('Guardar PNG'),
-                  ),
-                  TextButton.icon(
-                    onPressed: () => publish(c),
-                    icon: const Icon(Icons.public),
-                    label: const Text('Publicar'),
                   ),
                 ],
               ),

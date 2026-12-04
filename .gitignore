@@ -5,6 +5,7 @@
 **/.pytest_cache/
 *.pyc
 .venv/
+docs/
 backend/target/
 mobile/.dart_tool/
 mobile/.flutter-plugins*
@@ -16,10 +17,10 @@ mobile/android/app/*.jks
 mobile/config/*.json
 !mobile/config/*.example.json
 *.log
-results/
+!results/**/*.log
 .runtime/
 .idea/
 .vscode/
 .DS_Store
 tests/users.json
-tests/load/reference.json
+Informe_Proyecto_UPSGlam.md

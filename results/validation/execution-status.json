@@ -1,0 +1,71 @@
+﻿{
+    "created_at":  "2026-12-03T22:29:10.2626354Z",
+    "completed":  {
+                      "gpu_contract":  {
+                                           "status":  "passed",
+                                           "result":  "17 passed",
+                                           "file":  "results/validation/gpu-contract.txt"
+                                       },
+                      "gpu_nvidia_real":  {
+                                              "status":  "passed",
+                                              "result":  "81 passed",
+                                              "file":  "results/validation/gpu-real.txt"
+                                          },
+                      "backend_maven":  {
+                                            "status":  "passed",
+                                            "result":  "30 passed",
+                                            "file":  "results/validation/backend-maven-verify.txt"
+                                        },
+                      "flutter_analyze":  {
+                                              "status":  "passed",
+                                              "result":  "No issues found",
+                                              "file":  "results/validation/flutter-analyze.txt"
+                                          },
+                      "flutter_test":  {
+                                           "status":  "passed",
+                                           "result":  "4 passed",
+                                           "file":  "results/validation/flutter-test.txt"
+                                       },
+                      "integration_script_syntax":  {
+                                                        "status":  "passed",
+                                                        "result":  "Valid Python syntax",
+                                                        "file":  "results/validation/integration-syntax.txt"
+                                                    },
+                      "compose_and_health":  {
+                                                 "status":  "passed",
+                                                 "result":  "Compose valid; WebFlux running; GPU ready",
+                                                 "files":  [
+                                                               "results/environment/compose-check.txt",
+                                                               "results/environment/backend-health.json",
+                                                               "results/environment/services.txt"
+                                                           ]
+                                             },
+                      "functional_integration":  {
+                                                   "status":  "passed",
+                                                   "result":  "15/15 comprobaciones aprobadas con dos usuarios autenticados distintos.",
+                                                   "file":  "results/functional/functional.json"
+                                               },
+                      "k6_load_stress_recovery":  {
+                                                     "status":  "completed_with_errors_and_rejections",
+                                                     "result":  "Dos corridas completas, ambas con k6 exit 0. Corrida 1: 304 completadas, 1 fallida, 34 rechazadas, 0 incompletas. Corrida 2: 306 completadas, 1 fallida, 43 rechazadas, 0 incompletas. Cada corrida tuvo un fallo en la meseta de 4 VUs y rechazos durante estrés; no es una ejecución sin errores.",
+                                                     "files":  [
+                                                                   "results/load_run1/report/summary.json",
+                                                                   "results/load_run1/report/summary.csv",
+                                                                   "results/load_run1/console.txt",
+                                                                   "results/load_run2/report/summary.json",
+                                                                   "results/load_run2/report/summary.csv",
+                                                                   "results/load_run2/console.txt"
+                                                               ]
+                                             }
+                  },
+    "not_run":  {
+                    "apk_manual_realtime":  {
+                                                "status":  "manual",
+                                                "reason":  "Requires installing the APK on a device separate from the server and testing two authenticated sessions."
+                                            },
+                    "environment_script":  {
+                                               "status":  "alternative_capture_used",
+                                               "reason":  "tools/environment.py could not run because psutil is not installed; environment details were captured with PowerShell in results/environment/environment.json."
+                                           }
+                }
+}

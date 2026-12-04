@@ -1,0 +1,98 @@
+[
+  {
+    "test": "auth_and_two_sessions",
+    "status": "passed"
+  },
+  {
+    "test": "filter_media",
+    "status": "passed",
+    "request_id": "b6b165ac-6631-4d99-9562-98c586b385f8",
+    "client_ms": 7052.309400000013,
+    "max_visual_error": 0
+  },
+  {
+    "test": "filter_nitidez",
+    "status": "passed",
+    "request_id": "d4376e50-14ed-4272-83b9-4edf185b4b7e",
+    "client_ms": 4345.756900000197,
+    "max_visual_error": 0
+  },
+  {
+    "test": "filter_laplaciano",
+    "status": "passed",
+    "request_id": "cedecd73-22b3-41c6-bdb4-b24224046312",
+    "client_ms": 3915.425000000141,
+    "max_visual_error": 0
+  },
+  {
+    "test": "filter_relieve",
+    "status": "passed",
+    "request_id": "25dc5004-b346-4e02-925b-62d5876eaaba",
+    "client_ms": 3535.6871000003594,
+    "max_visual_error": 0
+  },
+  {
+    "test": "filter_radial_zoom_blur",
+    "status": "passed",
+    "request_id": "fd4d7f45-3487-4637-9efe-9b0f26393c60",
+    "client_ms": 3449.2442999999184,
+    "max_visual_error": 0
+  },
+  {
+    "test": "filter_ups_ilustrado",
+    "status": "passed",
+    "request_id": "92c42cef-e15e-4dad-ad2c-35bb577a657a",
+    "client_ms": 3680.963200000406,
+    "max_visual_error": 0
+  },
+  {
+    "test": "isolation_and_ownership",
+    "status": "passed",
+    "requests": [
+      "b2e449db-f95f-4461-9289-8d76b54cb2dd",
+      "f9d8f958-8899-4e48-8f89-cf18253c19cc"
+    ]
+  },
+  {
+    "test": "database_rls",
+    "status": "passed"
+  },
+  {
+    "test": "invalid_file",
+    "status": "passed",
+    "request_id": "5d03c43f-8881-4fca-946b-c364f6270e41"
+  },
+  {
+    "test": "invalid_fixed_options",
+    "status": "passed",
+    "http_statuses": [
+      400,
+      400
+    ]
+  },
+  {
+    "test": "oversized_file",
+    "status": "passed",
+    "request_id": "df023aaa-aa5f-4884-b3eb-88fa5721abb4"
+  },
+  {
+    "test": "invalid_limits_and_recovery",
+    "status": "passed"
+  },
+  {
+    "test": "social_and_permissions",
+    "status": "passed"
+  },
+  {
+    "test": "load_reference",
+    "status": "passed",
+    "sha256": "503b686a5dd336d4a082feafd9eb7f1c204427187fc099b6f371be12df2cb611",
+    "filter": "media",
+    "parameters": {
+      "mask": 9
+    },
+    "width": 1024,
+    "height": 1024,
+    "request_id": "1b1a89d5-bc23-445d-9818-a09c09c0de14"
+  }
+]

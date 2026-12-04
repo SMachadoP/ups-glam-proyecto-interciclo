@@ -1,0 +1,3 @@
+﻿CONTAINER           REPOSITORY          TAG                 PLATFORM            IMAGE ID            SIZE                CREATED
+upsglam-backend-1   upsglam-backend     1.0.0               linux/amd64         470c691ccf4a        122MB               38 seconds ago
+upsglam-gpu-1       upsglam-gpu         1.0.0               linux/amd64         3c5121b07f9e        4.15GB              24 minutes ago

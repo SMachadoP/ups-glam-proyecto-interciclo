@@ -33,30 +33,56 @@ public class Jobs {
           .retryWhen(reactor.util.retry.Retry.backoff(Long.MAX_VALUE,Duration.ofSeconds(2)).maxBackoff(Duration.ofSeconds(30)))
           .subscribe(r->{ready=true;log.info("Historial disponible; tareas interrumpidas marcadas: {}",r.size());});
     }
+    Mono<byte[]> readImage(FilePart file){
+        return DataBufferUtils.join(file.content(),maxBytes)
+            .switchIfEmpty(Mono.error(new ApiError(400,"Archivo vacío."))).map(buffer->{
+            try{
+                byte[] data=new byte[buffer.readableByteCount()];buffer.read(data);
+                if(data.length==0)throw new ApiError(400,"Archivo vacío.");
+                return data;
+            }finally{DataBufferUtils.release(buffer);}
+        });
+    }
     public Mono<Map<String,Object>> accept(String uid,FilePart file,String filter,String params,int threads){
         if(!ready)return Mono.error(new ApiError(503,"Inicializando historial. Revise Supabase y las migraciones SQL."));
         if(!filter.matches("[a-z_]{1,32}")||!List.of(128,256,512).contains(threads))return Mono.error(new ApiError(400,"Filtro o hilos inválidos."));
         Map<String,Object> parameters;
         try{parameters=json.readValue(params,new com.fasterxml.jackson.core.type.TypeReference<>(){});if(parameters==null)throw new IllegalArgumentException();}
         catch(Exception e){return Mono.error(new ApiError(400,"parameters debe ser un objeto JSON."));}
-        if(!slots.tryAcquire())return Mono.error(new ApiError(429,"Backend ocupado; espere antes de enviar otra imagen."));
-        return db.rows("filters?id=eq."+filter,null).flatMap(filters->{
+        Mono<Void> unlockCheck=Mono.empty();
+        if("goku_overlay".equals(filter)){
+            unlockCheck=db.rows("user_achievements?user_id=eq."+uid+"&achievement_key=eq.goku_overlay&limit=1",null)
+                .flatMap(achievements->achievements.isEmpty()
+                    ?Mono.error(new ApiError(403,"Publica 3 posts para desbloquear el filtro Goku."))
+                    :Mono.empty());
+        }
+        return unlockCheck.then(Mono.defer(()->db.rows("filters?id=eq."+filter+"&active=eq.true",null))).flatMap(filters->{
             if(filters.isEmpty())return Mono.error(new ApiError(400,"Filtro desconocido."));
-            return DataBufferUtils.join(file.content(),maxBytes).map(buffer->{
-                try{byte[] data=new byte[buffer.readableByteCount()];buffer.read(data);if(data.length==0)throw new ApiError(400,"Archivo vacío.");return data;}
-                finally{DataBufferUtils.release(buffer);}
-            });
-        }).flatMap(data->{
             String id=UUID.randomUUID().toString();Map<String,Object> job=new LinkedHashMap<>();
             job.put("id",id);job.put("user_id",uid);job.put("filter_id",filter);job.put("filter_version",1);
             job.put("parameters",parameters);job.put("threads",threads);job.put("status","queued");
-            return db.write(HttpMethod.POST,"processing_jobs",job,null).map(rows->{
+            return db.write(HttpMethod.POST,"processing_jobs",job,null).flatMap(rows->{
                 if(rows.isEmpty())throw new ApiError(502,"No se confirmó el registro de la solicitud.");
-                execute(id,uid,data,filter,parameters,threads).doFinally(signal->slots.release())
-                    .subscribe(v->log.info("request_id={} user_id={} completed",id,uid),e->log.error("No se pudo persistir fallo request_id={}",id));
-                return Map.<String,Object>of("request_id",id,"user_id",uid,"status","queued");
+                return readImage(file).flatMap(data->{
+                    if(!slots.tryAcquire()){
+                        String error="Backend ocupado; la solicitud quedó registrada como rechazada.";
+                        return db.write(HttpMethod.PATCH,"processing_jobs?id=eq."+id,
+                                Map.of("status","rejected","error",error,"finished_at",Instant.now().toString()),null)
+                            .thenReturn(Map.<String,Object>of("request_id",id,"user_id",uid,"status","rejected","error",error));
+                    }
+                    execute(id,uid,data,filter,parameters,threads).doFinally(signal->slots.release())
+                        .subscribe(v->log.info("request_id={} user_id={} completed",id,uid),e->log.error("No se pudo persistir fallo request_id={}",id));
+                    return Mono.just(Map.<String,Object>of("request_id",id,"user_id",uid,"status","queued"));
+                }).onErrorResume(error->{
+                    String message=error instanceof ApiError?error.getMessage()
+                        :error instanceof DataBufferLimitException?"Archivo supera el tamaño máximo permitido."
+                        :"No se pudo validar la imagen.";
+                    return db.write(HttpMethod.PATCH,"processing_jobs?id=eq."+id,
+                            Map.of("status","failed","error",message,"finished_at",Instant.now().toString()),null)
+                        .thenReturn(Map.<String,Object>of("request_id",id,"user_id",uid,"status","failed","error",message));
+                });
             });
-        }).doOnError(e->slots.release());
+        });
     }
     Mono<Void> execute(String id,String uid,byte[] data,String filter,Map<String,Object> params,int threads){
         String prefix=uid+"/"+id+"/",original=prefix+"original.png",result=prefix+"result.png";

@@ -68,4 +68,19 @@ class Api {
       ),
     );
   }
+
+  Future<Map<String, dynamic>> processProfileAvatar(Uint8List bytes) async {
+    final request = http.MultipartRequest(
+      'POST',
+      Uri.parse('${base.replaceAll(RegExp(r"/$"), "")}/api/me/avatar'),
+    );
+    request.headers['Authorization'] = headers['Authorization']!;
+    request.files.add(
+      http.MultipartFile.fromBytes('image', bytes, filename: 'profile-photo'),
+    );
+    final response = await http.Response.fromStream(
+      await request.send().timeout(const Duration(seconds: 45)),
+    );
+    return Map<String, dynamic>.from(decode(response) as Map);
+  }
 }

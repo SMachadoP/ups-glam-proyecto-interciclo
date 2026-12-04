@@ -67,7 +67,7 @@ class _Login extends State<Login> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      title: const Text('UPSGlam'),
+      title: appBrand(),
       actions: [
         IconButton(
           onPressed: () => configureApi(context),

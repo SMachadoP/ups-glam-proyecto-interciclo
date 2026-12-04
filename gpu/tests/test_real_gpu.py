@@ -19,8 +19,9 @@ pytestmark = pytest.mark.skipif(not URL, reason="Requiere GPU_TEST_URL y NVIDIA 
         ("nitidez", {}),
         ("laplaciano", {}),
         ("relieve", {}),
-        ("gabor", {"angle": 45, "wavelength": 4}),
+        ("radial_zoom_blur", {"strength": 0.2}),
         ("ups_ilustrado", {"edge_strength": 1.5}),
+        ("goku_overlay", {}),
     ],
 )
 @pytest.mark.parametrize("shape", [(1, 1), (3, 3), (17, 19)])

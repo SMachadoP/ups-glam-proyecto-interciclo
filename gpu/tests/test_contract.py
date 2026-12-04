@@ -93,12 +93,18 @@ def test_numeric_before_visual():
     assert visual.tolist() == [[[20, 128, 255]]]
 
 
+def test_radial_zoom_blur_visual_does_not_shift_rgb():
+    a = np.array([[[10.0, 128.0, 250.0]]], np.float32)
+    visual = np.array(Image.open(BytesIO(png(a, "radial_zoom_blur"))))
+    assert visual.tolist() == [[[10, 128, 250]]]
+
+
 @pytest.mark.parametrize(
     "fid,params",
     [
         ("bad", {}),
         ("media", {"mask": 5}),
-        ("gabor", {"angle": 12}),
+        ("radial_zoom_blur", {"strength": 0.6}),
         ("ups_ilustrado", {"edge_strength": 99}),
         ("nitidez", {"mask": 9}),
         ("media", {"mask": True}),
@@ -109,8 +115,35 @@ def test_bad_parameters(fid, params):
         validate(fid, params)
 
 
-def test_six_filters():
-    assert len(catalog()) == 6
+def test_seven_filters():
+    ids = {item["id"] for item in catalog()}
+    assert ids == {
+        "media",
+        "nitidez",
+        "laplaciano",
+        "relieve",
+        "radial_zoom_blur",
+        "ups_ilustrado",
+        "goku_overlay",
+    }
+    assert validate("radial_zoom_blur", {}) == {"strength": 0.2}
+    assert validate("goku_overlay", {}) == {}
+    with pytest.raises(ValueError):
+        validate("gabor", {})
+
+
+def test_goku_overlay_is_sized_and_anchored_on_the_right():
+    from app.filters.goku_overlay import prepare_overlay
+
+    image_width, image_height = 180, 120
+    overlay, left, top = prepare_overlay((image_height, image_width, 3))
+    overlay_height, overlay_width = overlay.shape[:2]
+    assert overlay.shape[2] == 4
+    assert overlay_width > 0 and overlay_height > 0
+    assert left + overlay_width <= image_width
+    assert top + overlay_height <= image_height
+    assert left > 0 and top > 0
+    assert overlay[:, :, 3].max() == 255
 
 
 def test_auth_required(client):

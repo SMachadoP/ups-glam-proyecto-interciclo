@@ -1,8 +1,27 @@
 """Catálogo: cada efecto define sus parámetros y su secuencia de kernels."""
 
-from . import media, nitidez, laplaciano, relieve, gabor, ups_ilustrado
+from . import (
+    goku_overlay,
+    laplaciano,
+    media,
+    nitidez,
+    radial_zoom_blur,
+    relieve,
+    ups_ilustrado,
+)
 
-FILTERS = {f.ID: f for f in (media, nitidez, laplaciano, relieve, gabor, ups_ilustrado)}
+FILTERS = {
+    f.ID: f
+    for f in (
+        media,
+        nitidez,
+        laplaciano,
+        relieve,
+        radial_zoom_blur,
+        ups_ilustrado,
+        goku_overlay,
+    )
+}
 
 
 def catalog():

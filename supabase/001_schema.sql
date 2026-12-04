@@ -17,7 +17,7 @@ create trigger create_user_profile after insert on auth.users for each row execu
 insert into public.profiles(id,display_name) select id,'Usuario UPS' from auth.users on conflict do nothing;
 create table public.filters (
  id text primary key,name text not null,version int not null default 1,description text not null,
- parameters jsonb not null default '{}',sort_order int not null unique
+ parameters jsonb not null default '{}',sort_order int not null unique,active boolean not null default true
 );
 create table public.processing_jobs (
  id uuid primary key,user_id uuid not null references public.profiles(id) on delete cascade,
